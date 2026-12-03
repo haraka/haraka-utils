@@ -4,6 +4,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+### [3.0.0] - 2026-12-03
+
+- change: publish as @haraka/utils
+- change: convert to ESM, require Node 24+
+- change: exports map; no deep imports
+- change(FsyncWriteStream): close() is promise-only
+- change(to_object): throw a TypeError
+- feat: .d.ts generated from JSDoc
+- doc(README): show the ESM import
+
 ### [2.3.0] - 2026-11-22
 
 - feat: add auth_results_value() (RFC 8601 pvalue)
@@ -112,3 +122,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 [2.2.0]: https://github.com/haraka/haraka-utils/releases/tag/v2.2.0
 [2.2.1]: https://github.com/haraka/haraka-utils/releases/tag/v2.2.1
 [2.3.0]: https://github.com/haraka/haraka-utils/releases/tag/v2.3.0
+[3.0.0]: https://github.com/haraka/haraka-utils/releases/tag/v3.0.0

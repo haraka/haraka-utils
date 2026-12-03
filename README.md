@@ -2,14 +2,28 @@
 [![Coverage Status][cov-img]][cov-url]
 [![Maintainability][qlty-img]][qlty-url]
 
-# haraka-utils
+# @haraka/utils
 
 General purpose [haraka](https://haraka.github.io) utilities.
 
 ## Usage
 
 ```js
-const utils = require('haraka-utils')
+import * as utils from '@haraka/utils'
+// or
+import { sanitize, TimerQueue } from '@haraka/utils'
+```
+
+The package is ESM and requires Node 24+. CommonJS code can still `require('@haraka/utils')`.
+
+### FsyncWriteStream
+
+An `fs.WriteStream` that fsyncs the file before closing it. `close()` flushes pending writes, fsyncs and closes, and returns a promise; it takes no callback.
+
+```js
+const ws = new FsyncWriteStream(tmp_path, { flags: 'wx' })
+ws.write(data)
+await ws.close()
 ```
 
 ### getVersion (dir)
@@ -31,7 +45,7 @@ utils.auth_results_value('x; dkim=pass') // '"x; dkim=pass"'
 
 ## See Also
 
-- [haraka-net-utils](https://www.npmjs.com/package/haraka-net-utils)
+- [@haraka/net-utils](https://www.npmjs.com/package/@haraka/net-utils)
 
 [ci-url]: https://github.com/haraka/haraka-utils/actions/workflows/ci.yml
 [ci-img]: https://github.com/haraka/haraka-utils/actions/workflows/ci.yml/badge.svg

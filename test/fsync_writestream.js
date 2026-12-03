@@ -1,12 +1,10 @@
-'use strict'
+import { describe, it, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
 
-const { describe, it, before, after } = require('node:test')
-const assert = require('node:assert/strict')
-const fs = require('node:fs')
-const path = require('node:path')
-const os = require('node:os')
-
-const FsyncWriteStream = require('../lib/fsync_writestream')
+import FsyncWriteStream from '../lib/fsync_writestream.js'
 
 let tmpDir
 
@@ -102,53 +100,34 @@ describe('FsyncWriteStream', () => {
     assert.equal(closes, 1)
   })
 
-  it('fires close callback when invoked before open completes', async () => {
+  it('close() resolves when invoked before open completes', async () => {
     const file = path.join(tmpDir, 'three.txt')
     const ws = new FsyncWriteStream(file)
-    await new Promise((resolve, reject) => {
-      // Schedule close immediately, before fs.open resolves the fd
-      ws.close((err) => (err ? reject(err) : resolve()))
-    })
+    await ws.close()
     assert.ok(fs.existsSync(file))
   })
 
-  it('concurrent close() calls all fire after the single in-flight fsync', async () => {
+  it('concurrent close() calls all settle after the single in-flight fsync', async () => {
     const file = path.join(tmpDir, 'concurrent.txt')
     const ws = new FsyncWriteStream(file)
     ws.write('payload')
 
-    let firstDone = false
     const order = []
-    const both = Promise.all([
-      new Promise((resolve, reject) => {
-        ws.close((err) => {
-          if (err) return reject(err)
-          firstDone = true
-          order.push('first')
-          resolve()
-        })
-      }),
-      new Promise((resolve, reject) => {
-        // Second close() while the first is in-flight must not emit a synthetic
-        // 'close' before the real fsync+close completes.
-        ws.close((err) => {
-          if (err) return reject(err)
-          assert.equal(firstDone, true, 'second close fired before first')
-          order.push('second')
-          resolve()
-        })
-      }),
+    await Promise.all([
+      ws.close().then(() => order.push('first')),
+      // must not settle on a synthetic 'close' before the real fsync+close
+      ws.close().then(() => order.push('second')),
     ])
-    await both
     assert.deepEqual(order, ['first', 'second'])
+    assert.equal(fs.readFileSync(file, 'utf8'), 'payload')
   })
 
-  it('close() with no callback returns a promise that resolves on close', async () => {
+  it('close() returns a promise that resolves on close', async () => {
     const file = path.join(tmpDir, 'promise-ok.txt')
     const ws = new FsyncWriteStream(file)
     ws.write('payload')
     const result = ws.close()
-    assert.ok(result instanceof Promise, 'no-cb form must return a Promise')
+    assert.ok(result instanceof Promise)
     await result
     assert.equal(fs.readFileSync(file, 'utf8'), 'payload')
   })
@@ -173,36 +152,11 @@ describe('FsyncWriteStream', () => {
     }
   })
 
-  it('callback receives the error when fsync fails', async () => {
-    const file = path.join(tmpDir, 'cb-err.txt')
+  it('close(cb) throws a TypeError', async () => {
+    const file = path.join(tmpDir, 'cb-throws.txt')
     const ws = new FsyncWriteStream(file)
-    await new Promise((resolve, reject) => {
-      ws.on('open', resolve)
-      ws.on('error', reject)
-    })
-    await new Promise((resolve, reject) =>
-      ws.write('x', (err) => (err ? reject(err) : resolve())),
-    )
-
-    const origFsync = fs.fsync
-    fs.fsync = (fd, cb) => cb(new Error('synthetic fsync failure'))
-    try {
-      const err = await new Promise((resolve) => ws.close(resolve))
-      assert.ok(err, 'callback must receive an error, not undefined')
-      assert.match(err.message, /synthetic fsync failure/)
-    } finally {
-      fs.fsync = origFsync
-    }
-  })
-
-  it('close(cb) returns undefined (back-compat)', async () => {
-    const file = path.join(tmpDir, 'cb-undef.txt')
-    const ws = new FsyncWriteStream(file)
-    ws.write('x')
-    const result = await new Promise((resolve) => {
-      const ret = ws.close(() => resolve(ret))
-    })
-    assert.equal(result, undefined)
+    assert.throws(() => ws.close(() => {}), TypeError)
+    await ws.close()
   })
 
   it('_destroy delegates to super when called with an error (no fsync)', async () => {
@@ -240,9 +194,7 @@ describe('FsyncWriteStream', () => {
     )
     // Don't wait for 'open' — call close before it can resolve. open() will
     // ENOENT, triggering the 'error' branch of the pre-open _destroy wait.
-    const err = await new Promise((resolve) => ws.close(resolve))
-    assert.ok(err instanceof Error, 'callback must receive the open error')
-    assert.match(err.code || err.message, /ENOENT/)
+    await assert.rejects(ws.close(), { code: 'ENOENT' })
   })
 
   it('close() on already-destroyed stream resolves immediately (promise)', async () => {
@@ -253,13 +205,6 @@ describe('FsyncWriteStream', () => {
     const p = ws.close()
     assert.ok(p instanceof Promise)
     await p
-  })
-
-  it('close(cb) on already-destroyed stream fires cb immediately', async () => {
-    const file = path.join(tmpDir, 'reclose-cb.txt')
-    const ws = new FsyncWriteStream(file)
-    await ws.close()
-    await new Promise((resolve) => ws.close(resolve))
   })
 
   it('closes the fd even when fsync fails', async () => {

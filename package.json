@@ -1,24 +1,30 @@
 {
-  "name": "haraka-utils",
-  "version": "2.3.0",
+  "name": "@haraka/utils",
+  "version": "3.0.0",
   "description": "Haraka general purpose functions",
-  "main": "index.js",
+  "main": "./index.js",
   "files": [
     "CHANGELOG.md",
-    "lib"
+    "index.js",
+    "lib",
+    "types"
   ],
   "scripts": {
     "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && (git config --get core.hooksPath >/dev/null 2>&1 || git config core.hooksPath .githooks) || true",
     "format": "npm run prettier:fix && npm run lint:fix",
-    "lint": "npx eslint *.js lib test",
-    "lint:fix": "npx eslint *.js lib test --fix",
+    "lint": "eslint *.js lib test",
+    "lint:fix": "eslint *.js lib test --fix",
     "prettier": "npx prettier . --check",
     "prettier:fix": "npx prettier . --write --log-level=warn",
     "qlty": "qlty smells --all",
-    "test": "node --test",
-    "test:coverage": "npx c8 --reporter=text --reporter=text-summary npm test",
+    "test": "npm run test:types && node --test test/*.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='index.js' --test-coverage-include='lib/*.js' test/*.js",
     "versions": "npx npm-dep-mgr check",
-    "versions:fix": "npx npm-dep-mgr update"
+    "versions:fix": "npx npm-dep-mgr update",
+    "test:coverage:lcov": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include='index.js' --test-coverage-include='lib/*.js' --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/*.js",
+    "test:types": "npm run types && tsc -p test/types",
+    "types": "tsc -p tsconfig.json",
+    "prepack": "npm run types"
   },
   "repository": {
     "type": "git",
@@ -36,10 +42,27 @@
   },
   "homepage": "https://github.com/haraka/haraka-utils#readme",
   "devDependencies": {
-    "@haraka/eslint-config": "^3.0.1"
+    "@haraka/eslint-config": "^3.0.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   },
   "prettier": {
     "singleQuote": true,
     "semi": false
+  },
+  "type": "module",
+  "types": "./types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

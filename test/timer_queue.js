@@ -1,9 +1,7 @@
-'use strict'
+import { describe, it, afterEach, beforeEach } from 'node:test'
+import assert from 'node:assert/strict'
 
-const { describe, it, afterEach, beforeEach } = require('node:test')
-const assert = require('node:assert/strict')
-
-const TimerQueue = require('../lib/timer_queue')
+import TimerQueue from '../lib/timer_queue.js'
 
 describe('TimerQueue', () => {
   let tq
