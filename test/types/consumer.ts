@@ -23,6 +23,8 @@ const secs: string[] = [utils.elapsed(Date.now()), utils.elapsed(new Date(), 1)]
 const tq = new TimerQueue(1000, { logger: { debug: () => {} } })
 const timer = tq.add('id', 10, () => {})
 timer.cancel()
+// @ts-expect-error cb is null once cancelled
+timer.cb()
 tq.shutdown()
 
 const ws = new FsyncWriteStream('/dev/null')
