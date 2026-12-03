@@ -1,9 +1,7 @@
-'use strict'
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
 
-const { describe, it } = require('node:test')
-const assert = require('node:assert/strict')
-
-const { parse } = require('../lib/rfc1869')
+import { parse } from '../lib/rfc1869.js'
 
 function _check(line, expected) {
   const match = /^(MAIL|RCPT)\s+(.*)$/.exec(line)

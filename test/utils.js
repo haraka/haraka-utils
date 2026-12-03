@@ -1,9 +1,9 @@
-const assert = require('node:assert/strict')
-const { describe, it, before, after } = require('node:test')
-const fs = require('node:fs')
-const path = require('node:path')
+import assert from 'node:assert/strict'
+import { describe, it, before, after } from 'node:test'
+import fs from 'node:fs'
+import path from 'node:path'
 
-const utils = require('../index')
+import * as utils from '../index.js'
 
 function cleanup() {
   try {
@@ -100,9 +100,18 @@ describe('to_object', () => {
   })
 
   it('throws when input is neither string nor array', () => {
-    assert.throws(() => utils.to_object(42), /string or array/)
-    assert.throws(() => utils.to_object({}), /string or array/)
-    assert.throws(() => utils.to_object(null), /string or array/)
+    assert.throws(() => utils.to_object(42), {
+      name: 'TypeError',
+      message: /string or array/,
+    })
+    assert.throws(() => utils.to_object({}), {
+      name: 'TypeError',
+      message: /string or array/,
+    })
+    assert.throws(() => utils.to_object(null), {
+      name: 'TypeError',
+      message: /string or array/,
+    })
   })
 
   it('skips undefined elements in array input', () => {
