@@ -12,6 +12,13 @@ const parts: string[] = rfc1869.parse(
   true,
 )
 const version: string = utils.getVersion('.')
+const sizes: Array<string | 0> = [
+  utils.prettySize(2048),
+  utils.prettySize(null),
+  utils.prettySize(),
+]
+const regexes: string[] = utils.valid_regexes(['^a'])
+const secs: string[] = [utils.elapsed(Date.now()), utils.elapsed(new Date(), 1)]
 
 const tq = new TimerQueue(1000, { logger: { debug: () => {} } })
 const timer = tq.add('id', 10, () => {})
@@ -37,4 +44,7 @@ export type Unused = [
   typeof parts,
   typeof version,
   typeof closed,
+  typeof sizes,
+  typeof regexes,
+  typeof secs,
 ]

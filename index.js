@@ -179,7 +179,7 @@ export function indexOfLF(buf, maxlength) {
 }
 
 /**
- * @param {number} size bytes
+ * @param {number | null} [size] bytes
  * @returns {string | 0} such as '1.5KiB'; 0 for a zero or missing size
  */
 export function prettySize(size) {
@@ -193,7 +193,7 @@ export function prettySize(size) {
 
 /**
  * @param {string[]} list regex sources
- * @param {string} file where list came from, for the error log
+ * @param {string} [file] where list came from, for the error log
  * @returns {string[]} the sources that compile; the rest are logged
  */
 export function valid_regexes(list, file) {
@@ -401,7 +401,7 @@ export function shuffle(array) {
 }
 
 /**
- * @param {number} start epoch ms
+ * @param {number | Date} start epoch ms or a Date
  * @param {number | string} [decimal_places] default: 0 above 5s, 1 above 2s, else 2
  * @returns {string} seconds since start
  */
