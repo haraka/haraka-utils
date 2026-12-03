@@ -18,10 +18,10 @@
     "prettier:fix": "npx prettier . --write --log-level=warn",
     "qlty": "qlty smells --all",
     "test": "npm run test:types && node --test test/*.js",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='index.js' --test-coverage-include='lib/*.js' test/*.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"index.js\" --test-coverage-include=\"lib/*.js\" test/*.js",
     "versions": "npx npm-dep-mgr check",
     "versions:fix": "npx npm-dep-mgr update",
-    "test:coverage:lcov": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include='index.js' --test-coverage-include='lib/*.js' --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/*.js",
+    "test:coverage:lcov": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=\"index.js\" --test-coverage-include=\"lib/*.js\" --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/*.js",
     "test:types": "npm run types && tsc -p test/types",
     "types": "tsc -p tsconfig.json",
     "prepack": "npm run types"
