@@ -218,10 +218,15 @@ export function regexp_escape(text) {
   return text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')
 }
 
+// eslint-disable-next-line no-control-regex
+const CONTROLS_RE = /[\x00-\x1f\x7f-\x9f]/g
+// eslint-disable-next-line no-control-regex
+const CONTROLS_BUT_TAB_RE = /[\x00-\x08\x0a-\x1f\x7f-\x9f]/g
+
 /**
- * Neutralize C0 controls and DEL so attacker-controlled input can't inject
- * CRLF, NUL, or escape sequences into SMTP replies, syslog records (RFC 5424),
- * or log lines.
+ * Neutralize C0 controls, DEL and C1 controls so attacker-controlled input
+ * can't inject CRLF, NUL, or escape sequences (U+009B is a terminal's CSI)
+ * into SMTP replies, syslog records (RFC 5424), or log lines.
  * @param {unknown} str null and undefined become ''
  * @param {object} [opts]
  * @param {string} [opts.replacement] defaults to removal; pass ' ' or '?' to keep the surrounding text legible
@@ -229,9 +234,10 @@ export function regexp_escape(text) {
  * @returns {string}
  */
 export function sanitize(str, { replacement = '', keepTab = false } = {}) {
-  // eslint-disable-next-line no-control-regex
-  const re = keepTab ? /[\x00-\x08\x0a-\x1f\x7f]/g : /[\x00-\x1f\x7f]/g
-  return String(str ?? '').replace(re, replacement)
+  return String(str ?? '').replace(
+    keepTab ? CONTROLS_BUT_TAB_RE : CONTROLS_RE,
+    replacement,
+  )
 }
 
 const MIME_TSPECIALS = new Set('()<>@,;:\\"/[]?=')

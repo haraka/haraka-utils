@@ -4,6 +4,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+- fix(sanitize): strip C1 controls too
+
 ### [3.0.1] - 2026-12-03
 
 - noop

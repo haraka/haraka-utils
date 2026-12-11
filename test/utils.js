@@ -327,6 +327,14 @@ describe('sanitize', () => {
     assert.equal(utils.sanitize('a\r\nb\x00c\x1bd\x7fe'), 'abcde')
   })
 
+  it('strips C1 controls', () => {
+    assert.equal(utils.sanitize('a\u0080b\u009b[31mc\u009fd'), 'ab[31mcd')
+  })
+
+  it('leaves other non-ASCII alone', () => {
+    assert.equal(utils.sanitize('bücher\u00a0€'), 'bücher\u00a0€')
+  })
+
   it('replaces stripped chars when a replacement is given', () => {
     assert.equal(utils.sanitize('a\r\nb', { replacement: ' ' }), 'a  b')
     assert.equal(utils.sanitize('a\x00b', { replacement: '?' }), 'a?b')
