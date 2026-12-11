@@ -4,6 +4,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+### [3.0.2] - 2026-12-11
+
+- fix(sanitize): strip C1 controls too #43
+
 ### [3.0.1] - 2026-12-03
 
 - noop
@@ -128,3 +132,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 [2.3.0]: https://github.com/haraka/haraka-utils/releases/tag/v2.3.0
 [3.0.0]: https://github.com/haraka/haraka-utils/releases/tag/v3.0.0
 [3.0.1]: https://github.com/haraka/haraka-utils/releases/tag/v3.0.1
+[3.0.2]: https://github.com/haraka/haraka-utils/releases/tag/v3.0.2
