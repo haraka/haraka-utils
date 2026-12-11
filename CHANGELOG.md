@@ -6,14 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### [3.0.2] - 2026-12-11
 
-#### Fixed
-
-- strip C1 controls too
-
-#### Other
-
-- doc(CHANGELOG): add PR number
-
 - fix(sanitize): strip C1 controls too #43
 
 ### [3.0.1] - 2026-12-03
